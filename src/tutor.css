@@ -1,0 +1,61 @@
+.vox-tutor {
+  border-radius: 16px;
+  border: 1px solid #dedbe9;
+  background: #faf9ff;
+  padding: 16px 18px;
+  color: #252338;
+  margin: 22px 0;
+  line-height: 1.55;
+}
+.vox-tutor summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #5943b8;
+}
+.vox-tutor summary:after {
+  content: "+";
+  margin-left: auto;
+}
+.vox-tutor[open] summary:after {
+  content: "−";
+}
+.vox-tutor small {
+  display: block;
+  color: #655d79;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.vox-tutor div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.vox-tutor form {
+  display: flex;
+  gap: 8px;
+}
+.vox-tutor form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #dedbe9;
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  color: #252338;
+  font: inherit;
+}
+.vox-tutor form button {
+  display: grid;
+  place-items: center;
+  background: #5943b8;
+  border-radius: 12px;
+  color: white;
+  width: 48px;
+  cursor: pointer;
+}
+.vox-tutor form button:disabled {
+  opacity: 0.5;
+}
