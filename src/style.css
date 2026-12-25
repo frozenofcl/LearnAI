@@ -20,7 +20,11 @@ button {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.2s, background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
 }
 button,
 input,
@@ -1050,4 +1054,199 @@ input[type="range"] {
   .fold summary {
     font-size: 16px;
   }
+}
+.buttons {
+  flex-wrap: wrap;
+}
+.labLink,
+.samples,
+.pieces {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.labLink {
+  color: #6745bd;
+  font-weight: 550;
+  padding: 10px;
+}
+.samples button {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font-size: 14px;
+}
+.samples button[aria-pressed="true"] {
+  background: #17171c;
+  color: white;
+}
+.tokenLab textarea,
+.tokenLab pre {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  font: 16px/1.6 monospace;
+  border: 1px solid #dedee8;
+  border-radius: 12px;
+  background: white;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tokenLab textarea {
+  resize: vertical;
+  min-height: 128px;
+  margin: 16px 0 6px;
+}
+.tokenLab .panel {
+  margin-top: 24px;
+}
+.tokenLab .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tokenLab select {
+  padding: 8px;
+  font-size: 14px;
+}
+.tokenLab small {
+  color: #56546a;
+  line-height: 1.6;
+}
+.pieces {
+  margin: 22px 0 12px;
+  max-height: 360px;
+  overflow: auto;
+  gap: 5px;
+}
+.pieces span {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 100%;
+}
+.pieces b {
+  font: 16px/1.6 monospace;
+  background: color-mix(in srgb, var(--ink) 16%, white);
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pieces small {
+  padding: 0 6px 4px;
+  font: 13px monospace;
+}
+
+.modelPicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.modelPicker select {
+  max-width: 100%;
+  font-weight: 400;
+}
+.careers h2 {
+  margin: 14px 0;
+}
+.careers > p {
+  max-width: 640px;
+  font-size: 18px;
+}
+.careers .samples {
+  margin: 26px 0;
+}
+.careerCard {
+  display: flex;
+  flex-direction: column;
+}
+.careerCard small {
+  margin-top: auto;
+}
+.careerFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-weight: 550;
+  font-size: 14px;
+}
+.roadmap progress {
+  display: block;
+  margin: 18px 0 8px;
+}
+.roadmap .panel h3 {
+  margin-top: 10px;
+}
+.roadmap a svg {
+  flex-shrink: 0;
+}
+.milestones {
+  list-style: none;
+  margin: 32px 0 6px 17px;
+  padding: 0;
+}
+.milestones li {
+  position: relative;
+  border-left: 2px solid #e4def8;
+  padding: 0 0 36px 32px;
+}
+.milestones li:last-child {
+  border-color: transparent;
+}
+.milestones li > span {
+  position: absolute;
+  left: -19px;
+  top: -4px;
+  background: #f1ecff;
+  color: #623cb7;
+  font-size: 14px;
+  font-weight: 600;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.milestones li > span.achieved {
+  background: #d5f7ec;
+  color: #07634a;
+}
+.milestones h3 {
+  margin: 0;
+}
+.milestones p {
+  margin: 10px 0 12px;
+  font-size: 16px;
+}
+.milestones a {
+  color: #6545bd;
+  font-size: 15px;
+  margin-top: 8px;
+  width: fit-content;
+}
+.milestones label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  width: fit-content;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.milestones input {
+  width: 18px;
+  height: 18px;
+  accent-color: #6745bd;
+  margin: 0;
 }

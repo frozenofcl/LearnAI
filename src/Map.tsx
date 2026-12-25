@@ -79,7 +79,8 @@ export function Curriculum({
           p.title,
           lessonTitle(id),
           topics[id]?.[0],
-          id >= 8 ? "interactive" : "",
+          topics[id]?.[2],
+          !topics[id] ? "interactive" : "",
         ]
           .join(" ")
           .toLowerCase()
@@ -135,7 +136,7 @@ export function Curriculum({
                   )}
                 </span>
                 {lessonTitle(id)}
-                {id >= 8 && <small>Interactive</small>}
+                {!topics[id] && <small>Interactive</small>}
                 <ArrowRight size={17} />
               </a>
             ))}
@@ -231,9 +232,81 @@ const terms = [
     "Examples held back from training and tuning to assess a model.",
     1,
   ],
-  ["Token", "A unit of text processed by a language model.", 9],
+  ["Token", "A unit of text processed by a language model.", 18],
+  ["Tokenizer", "A tool that maps text to a sequence of vocabulary IDs.", 18],
+  [
+    "Byte pair encoding (BPE)",
+    "A method that learns to merge frequent neighboring pairs into longer tokens.",
+    18,
+  ],
+  ["Context window", "The token capacity available to a model at once.", 4],
+  [
+    "Data leakage",
+    "Information from outside the intended training inputs that gives a misleading advantage.",
+    19,
+  ],
+  ["Clustering", "Grouping examples by a similarity measure.", 20],
+  [
+    "Gradient",
+    "A vector of partial derivatives that describes how a function changes locally.",
+    21,
+  ],
+  ["Learning rate", "A setting that scales the optimizer’s update step.", 21],
+  [
+    "Overfitting",
+    "Learning details of training examples that hurt performance on new ones.",
+    22,
+  ],
+  [
+    "Cosine similarity",
+    "The cosine of the angle between two nonzero vectors.",
+    23,
+  ],
+  [
+    "Transformer",
+    "A neural network architecture that uses attention to share information across positions.",
+    24,
+  ],
+  [
+    "Diffusion",
+    "A generative approach that learns to reverse a gradual noising process.",
+    25,
+  ],
+  [
+    "Multimodal model",
+    "A model that works with multiple forms of data, such as text and images.",
+    26,
+  ],
+  [
+    "Prompt",
+    "The instructions and context provided to a generative model.",
+    27,
+  ],
+  [
+    "Fine-tuning",
+    "Additional training that adapts an existing model to a task.",
+    28,
+  ],
+  [
+    "Policy",
+    "A rule or distribution for choosing actions from observations.",
+    29,
+  ],
+  ["Precision", "The fraction of positive predictions that are correct.", 30],
+  ["Recall", "The fraction of actual positives detected.", 30],
+  [
+    "Data drift",
+    "A change in the distribution of incoming data over time.",
+    32,
+  ],
+  [
+    "Quantization",
+    "Representing values with a smaller set of possible levels.",
+    33,
+  ],
 ] as const;
 export function Reading({ page, id }: { page: string; id: number }) {
+  const [query, setQuery] = useState("");
   if (page === "deep-dives")
     return (
       <section>
@@ -268,9 +341,9 @@ export function Reading({ page, id }: { page: string; id: number }) {
   }
   const glossary = page === "glossary";
   const rows = glossary
-    ? terms
+    ? [...terms].sort(([a], [b]) => a.localeCompare(b))
     : sequence
-        .filter((i) => i < 8)
+        .filter((i) => topics[i])
         .map(
           (i) =>
             [
@@ -279,6 +352,9 @@ export function Reading({ page, id }: { page: string; id: number }) {
               i,
             ] as const,
         );
+  const matches = rows.filter(([title, desc]) =>
+    (title + " " + desc).toLowerCase().includes(query.trim().toLowerCase()),
+  );
   return (
     <article>
       <div className="eyebrow">{glossary ? "Library" : "Practice"}</div>
@@ -288,7 +364,20 @@ export function Reading({ page, id }: { page: string; id: number }) {
           ? "Select a term to see its definition and lesson."
           : "Answer out loud, then open each question to compare your reasoning."}
       </p>
-      {rows.map(([title, desc, lesson]) => (
+      <div className="filters">
+        <label>
+          <Search size={18} />
+          <input
+            aria-label="Search entries"
+            type="search"
+            placeholder={glossary ? "Search the glossary" : "Search questions"}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </div>
+      {!matches.length && <p>No matching entries.</p>}
+      {matches.map(([title, desc, lesson]) => (
         <details className="fold" key={title}>
           <summary>{title}</summary>
           <p>{desc}</p>

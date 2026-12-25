@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -27,6 +27,7 @@ import {
 import { topics, paths, projects } from "./data";
 import "@fontsource-variable/geist/index.css";
 import "./style.css";
+import { Roadmaps, CareerProgress } from "./Roadmaps";
 import Tutor from "./Tutor";
 
 import { Overview, Curriculum, Library, Reading, FAQ } from "./Map";
@@ -41,7 +42,15 @@ import {
   library,
 } from "./curriculum";
 import { ChevronDown } from "lucide-react";
-const nav = ["Topics", "Build it", "Interview prep", "Deep dives", "Library"];
+const Tokenizer = lazy(() => import("./Tokenizer"));
+const nav = [
+  "Topics",
+  "Roadmaps",
+  "Build it",
+  "Interview prep",
+  "Deep dives",
+  "Library",
+];
 const slug = (s: string) => s.toLowerCase().replaceAll(" ", "-");
 const icons = [
   Brain,
@@ -64,7 +73,11 @@ const descriptions = [
   "Analyze meaning in human language.",
 ];
 const level = (i: number) =>
-  [0, 1, 3, 7].includes(i) ? "Beginner" : i === 5 ? "Advanced" : "Intermediate";
+  [0, 1, 3, 7, 18, 19, 27, 30, 31].includes(i)
+    ? "Beginner"
+    : [5, 24, 28, 29, 32, 33].includes(i)
+      ? "Advanced"
+      : "Intermediate";
 function useSaved<T>(key: string, initial: T) {
   const [value, set] = useState<T>(() => {
     try {
@@ -227,6 +240,9 @@ function Hero({ finished }: { finished: number[] }) {
             <a className="btn outline" href="#topics">
               <BookOpen /> Curriculum
             </a>
+            <a className="labLink" href="#tokenizer">
+              <TextCursorInput size={18} /> Tokenizer
+            </a>
           </div>
         </div>
         <div className="art" aria-hidden="true">
@@ -293,7 +309,7 @@ function Cards({ ids, courses = false }: { ids: number[]; courses?: boolean }) {
   return (
     <div className="cards">
       {ids.map((i) => {
-        const Icon = icons[i];
+        const Icon = icons[i] ?? icons[[0, 2, 4, 3, 5][phaseOf(i)]];
         return (
           <a key={i} className={"topic tone" + (i % 4)} href={"#lesson/" + i}>
             <div className="row">
@@ -303,7 +319,11 @@ function Cards({ ids, courses = false }: { ids: number[]; courses?: boolean }) {
               <ArrowUpRight size={19} />
             </div>
             <h3>{courses ? topics[i][1] : topics[i][0]}</h3>
-            <p>{courses ? topics[i][0] + " · " + level(i) : descriptions[i]}</p>
+            <p>
+              {courses
+                ? topics[i][0] + " · " + level(i)
+                : (descriptions[i] ?? topics[i][1])}
+            </p>
           </a>
         );
       })}
@@ -313,12 +333,12 @@ function Cards({ ids, courses = false }: { ids: number[]; courses?: boolean }) {
 function Catalog({ courses, done }: { courses: boolean; done: number[] }) {
   const [q, query] = useState(""),
     [filter, set] = useState("All levels");
-  const ids = topics
-    .map((_, i) => i)
+  const ids = sequence
+    .filter((i) => topics[i])
     .filter(
       (i) =>
         topics[i]
-          .slice(0, 2)
+          .slice(0, 3)
           .join(" ")
           .toLowerCase()
           .includes(q.trim().toLowerCase()) &&
@@ -367,7 +387,7 @@ function Catalog({ courses, done }: { courses: boolean; done: number[] }) {
 function Paths({ done }: { done: number[] }) {
   return (
     <section>
-      <Heading title="Learning Paths" />
+      <Heading title="Learning Paths" to="roadmaps" label="Career roadmaps" />
       <div className="trio">
         {paths.map((p, i) => (
           <a key={i} className="panel" href={"#path/" + i}>
@@ -410,6 +430,11 @@ function Project({ id }: { id: number }) {
       <a href="#projects">← Projects</a>
       <h2>{projects[id][0]}</h2>
       <p>{projects[id][1]}</p>
+      {id === 3 && (
+        <a href="#tokenizer">
+          Open tokenizer lab <ArrowRight size={16} />
+        </a>
+      )}
       {projects[id].slice(2).map((s, i) => (
         <label className="step" key={i}>
           <input
@@ -434,6 +459,9 @@ function Playground() {
     <article>
       <FlaskConical />
       <h2>AI Playground</h2>
+      <a href="#tokenizer">
+        Open tokenizer lab <ArrowRight size={16} />
+      </a>
       <h3>Next-token sampling</h3>
       <p>
         Move the temperature slider to see how it changes the odds of each word.
@@ -497,6 +525,10 @@ function App() {
     [saved, save] = useSaved<number[]>("saved", []);
   const [guess, answer] = useState<number | null>(null);
   useEffect(() => answer(null), [hash]);
+  const [milestones, setMilestones] = useSaved<string[]>(
+    "academy.careers.v1",
+    [],
+  );
   const finished = progress(done);
   function content() {
     switch (page) {
@@ -504,6 +536,15 @@ function App() {
       case "phase":
         return (
           <Curriculum done={finished} selected={phases[id] ? id : undefined} />
+        );
+      case "roadmaps":
+        return (
+          <Roadmaps
+            slug={raw}
+            lessons={finished}
+            completed={milestones}
+            update={setMilestones}
+          />
         );
       case "library":
         return <Library />;
@@ -523,6 +564,14 @@ function App() {
       case "project":
         if (projects[id]) return <Project id={id} />;
         break;
+      case "tokenizer":
+        return (
+          <Suspense
+            fallback={<article role="status">Loading tokenizer…</article>}
+          >
+            <Tokenizer />
+          </Suspense>
+        );
       case "playground":
         return <Playground />;
       case "path": {
@@ -588,6 +637,11 @@ function App() {
             </small>
             <p>{t[2]}</p>
             <div className="panel">{t[3]}</div>
+            {(id === 18 || id === 4) && (
+              <a className="btn outline" href="#tokenizer">
+                Try the tokenizer <ArrowRight />
+              </a>
+            )}
             <Tutor context={t.slice(0, 4).join("\n")} />
             <h3>{t[4]}</h3>
             {[0, 1].map((i) => (
@@ -621,8 +675,18 @@ function App() {
                 >
                   ← {position ? "Previous" : "Curriculum"}
                 </a>
-                <a className="btn" href={lessonLink(sequence[position + 1])}>
-                  Next lesson <ArrowRight />
+                <a
+                  className="btn"
+                  href={
+                    position + 1 < sequence.length
+                      ? lessonLink(sequence[position + 1])
+                      : "#dashboard"
+                  }
+                >
+                  {position + 1 < sequence.length
+                    ? "Next lesson"
+                    : "My learning"}{" "}
+                  <ArrowRight />
                 </a>
               </div>
             ) : (
@@ -695,6 +759,7 @@ function App() {
             <p>
               {finished.length} of {sequence.length} lessons completed
             </p>
+            <CareerProgress completed={milestones} />
             <Overview done={finished} />
             <Paths done={done} />
             <Heading title="Bookmarks" />

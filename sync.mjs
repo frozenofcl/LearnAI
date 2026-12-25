@@ -6,7 +6,9 @@ await mkdir(resolve(root, "src/academy"), { recursive: true });
 await mkdir(resolve(root, "academy"), { recursive: true });
 for (const file of [
   "main.tsx",
+  "Tokenizer.tsx",
   "Map.tsx",
+  "Roadmaps.tsx",
   "curriculum.ts",
   "Tutor.tsx",
   "tutor.css",

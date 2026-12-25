@@ -5,31 +5,31 @@ export const phases = [
     title: "AI fundamentals",
     description:
       "Follow a decision from input to output and see what changes when a machine learns from examples.",
-    ids: [0, 8, 1],
+    ids: [0, 8, 1, 20, 29],
   },
   {
     title: "Data and training",
     description:
       "Prepare a dataset, step through a neural network and train a model by changing its weights.",
-    ids: [13, 2, 10, 14],
+    ids: [13, 19, 2, 10, 14, 21, 22],
   },
   {
     title: "Vision and language",
     description:
-      "Find objects in an image, measure sentiment and turn words into numbers.",
-    ids: [6, 7, 9],
+      "Split text into tokens, search by meaning and connect images with language.",
+    ids: [6, 7, 18, 9, 23, 26],
   },
   {
     title: "Generative AI and LLMs",
     description:
       "Trace attention, sample the next word and discover how a chatbot learns to follow instructions.",
-    ids: [3, 4, 11, 12, 15],
+    ids: [3, 25, 4, 11, 24, 12, 15, 28],
   },
   {
     title: "Building AI applications",
     description:
-      "Ground a chatbot in your notes, give an agent tools and test a system before launch.",
-    ids: [16, 5, 17],
+      "Design prompts, connect tools, evaluate errors and monitor a deployed model.",
+    ids: [27, 16, 5, 17, 30, 31, 33, 32],
   },
 ];
 const labs = [
@@ -46,9 +46,9 @@ const labs = [
 ];
 export const sequence = phases.flatMap((p) => p.ids);
 export const lessonTitle = (id: number) =>
-  id < 8 ? topics[id][1] : labs[id - 8];
+  topics[id] ? topics[id][1] : labs[id - 8];
 export const lessonLink = (id: number) =>
-  id < 8
+  topics[id]
     ? "#lesson/" + id + "/map"
     : "http://localhost:5173/learn?lesson=" + (id - 8);
 export const phaseOf = (id: number) =>
@@ -58,13 +58,25 @@ export function progress(done: number[]) {
   try {
     const labs = JSON.parse(localStorage.getItem("aiverse.learn.v1") || "[]");
     return sequence.filter((id) =>
-      id < 8 ? done.includes(id) : Array.isArray(labs) && labs.includes(id - 8),
+      topics[id]
+        ? done.includes(id)
+        : Array.isArray(labs) && labs.includes(id - 8),
     );
   } catch {
-    return done;
+    return sequence.filter((id) => topics[id] && done.includes(id));
   }
 }
 export const library = [
+  [
+    "Career roadmaps",
+    "Choose an AI role and build a portfolio project.",
+    "roadmaps",
+  ],
+  [
+    "Tokenizer lab",
+    "Inspect text pieces, token IDs and context usage.",
+    "tokenizer",
+  ],
   [
     "Interactive playground",
     "Change the temperature of a language model.",
