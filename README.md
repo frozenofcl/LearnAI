@@ -1,4 +1,4 @@
-# AiVerse Academy
+# AiVerze Academy
 
 A light-mode React and TypeScript frontend for exploring AI through short lessons, quizzes, guided learning paths, projects and sampling and tokenization experiments.
 
